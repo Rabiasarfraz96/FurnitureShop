@@ -1,25 +1,32 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import axios from "axios";
+import "./Navbar.css";
 
-const Navbar = () => {
+export default function Navbar() {
+  const [menuItems, setMenuItems] = useState([]);
+
+  useEffect(() => {
+    axios.get("http://localhost:8000/api/navbar")
+      .then((res) => setMenuItems(res.data))
+      .catch((err) => console.error("Navbar load error:", err));
+  }, []);
+
   return (
-    <nav className="flex justify-between items-center p-4">
-      <div className="logo font-bold text-xl text-yellow-500">FURNIRE</div>
-      <ul className="flex gap-6 text-white">
-        <li className="text-yellow-500">HOME</li>
-        <li>SHOP</li>
-        <li>PRODUCTS</li>
-        <li>SPECIAL OFFERS</li>
-        <li>ABOUT US</li>
-        <li>BLOG</li>
-        <li>CONTACT</li>
+    <nav className="navbar">
+      <div className="logo">Furnire</div>
+      <ul className="nav-links">
+        {menuItems.map((item, index) => (
+          <li key={index}>
+            <Link to={item.path}>{item.name}</Link>
+          </li>
+        ))}
       </ul>
-      <div className="flex gap-4 text-white">
-        <span>🔍</span>
-        <span>👤</span>
-        <span>🛒</span>
+      <div className="icons">
+        <i className="fas fa-search"></i>
+        <i className="fas fa-user"></i>
+        <i className="fas fa-shopping-cart"></i>
       </div>
     </nav>
   );
-};
-
-export default Navbar;
+}
